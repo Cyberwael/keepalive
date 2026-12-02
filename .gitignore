@@ -3,13 +3,11 @@ build/
 phase0/world.snap
 phase0/results.log
 node_modules/
-unkernel/
+/unkernel/
 phase0/stability.log
 phase0/relay.snap
 phase0/relay.snap.tmp
 phase0/relay.leg
 phase0/relay.log
-web/vendor/
-web/world-aarch64
 findings/
 arena/__pycache__/

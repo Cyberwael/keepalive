@@ -4,13 +4,13 @@
 
 <p align="center"><a href="https://cyberwael.github.io/keepalive/web/"><img src="docs/demo.gif" alt="A keepalive world: species of real Linux processes competing for food, and the X-ray view of one genome" width="900"></a></p>
 
-**[▶ Watch a recorded world](https://cyberwael.github.io/keepalive/web/)**: the replay of a real world recorded inside the kernel, in the "aquarium" view, with an X-ray view of genomes and raw syscalls one click away.
+**[▶ Open a living world](https://cyberwael.github.io/keepalive/web/)**: the page boots a real Linux kernel in your tab and a new world is born there, in the "aquarium" view, with an X-ray view of genomes and raw syscalls one click away. Browsers that cannot run it get the replay of a real recorded world instead ([replay only](https://cyberwael.github.io/keepalive/web/?replay)).
 
 A colony of digital organisms evolves inside a **real Linux kernel**, running in a browser tab.
 Every organism is a real process: it is born with `fork()`, eats with `read()`, and dies of a segfault.
 The world is passed from browser to browser, and if everyone closes the tab, it dies.
 
-> **Status: early experiment.** The organism engine works and has been tested inside a real Linux kernel running in WebAssembly. The browser page plays back a real recorded world today (live mode, booting the kernel in your tab, is in `web/?live` and needs a local Unkernel install). The "pass it on" network is **not built yet**. See [Roadmap](#roadmap).
+> **Status: early experiment.** The organism engine works and has been tested inside a real Linux kernel running in WebAssembly. The browser page boots Linux and a living world in your own tab (about 16 MB to download, then about a second to boot on a desktop with recent Chrome or Edge); other browsers get a recorded replay. The "pass it on" network is **not built yet**. See [Roadmap](#roadmap).
 
 ## How it works
 
@@ -59,7 +59,7 @@ Outside Unkernel, organisms run under a seccomp allowlist, in their own process 
 ## Roadmap
 
 - [x] **Phase 0: does it work in a real kernel?** Segfault deaths, crowds of ~100 organisms and freeze/resume of a living world, all validated inside Unkernel. Long-run stability is being tested by relaying the world from kernel to kernel.
-- [ ] **Phase 1: a world in a tab** *(coming next)*. A static page that boots the kernel and the world, with an "aquarium" view (creatures, generated species names, a chronicle of what happened) and an X-ray view (genomes, raw syscalls).
+- [x] **Phase 1: a world in a tab** *(done)*. A static page on GitHub Pages that boots the kernel and the world, with an "aquarium" view (creatures, generated species names, a chronicle of what happened) and an X-ray view (genomes, raw syscalls).
 - [ ] **Phase 2: immortality** *(coming later)*. The world is handed from carrier to carrier with live snapshots, backup carriers, seeds anyone can resurrect, and a public register of carriers. Zero infrastructure: a static page, compute on visitors' machines.
 - [ ] **Phase 3: the archipelago** *(coming later)*. Several worlds exchanging migrants.
 
@@ -72,4 +72,4 @@ Outside Unkernel, organisms run under a seccomp allowlist, in their own process 
 
 keepalive's own code is released under the [MIT License](LICENSE).
 
-Unkernel is licensed **MIT and GPL-2.0-only** (its SDK is MIT; the Linux kernel inside it is GPL-2.0). keepalive does not modify Unkernel. This repository does not include Unkernel; see [THIRD-PARTY.md](THIRD-PARTY.md).
+Unkernel is licensed **MIT and GPL-2.0-only** (its SDK is MIT; the Linux kernel inside it is GPL-2.0). This repository ships an unmodified copy of Unkernel's browser build in `web/vendor/unkernel/`, with its license texts; see [THIRD-PARTY.md](THIRD-PARTY.md) for the exact version and its source.

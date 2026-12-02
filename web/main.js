@@ -1,12 +1,15 @@
 // keepalive — the page: a map of territories, the world's story, and gestures.
-// Spectator mode (default): replays a real recorded world. Carrier mode (?live):
-// boots a real Linux kernel in the tab (Unkernel) and the world lives there.
+// Carrier mode (default where the browser can do it): boots a real Linux kernel in
+// the tab (Unkernel) and the world lives there. Spectator mode (fallback, or ?replay):
+// replays a real recorded world.
 import {
   LineBuffer, WorldModel, speciesLook, speciesColor, speciesName, decodeGenome, formatAge,
   territoryItems, partition, hitTerritory, streamSeries,
 } from "./model.js";
 
-const LIVE = new URLSearchParams(location.search).has("live");
+const PARAMS = new URLSearchParams(location.search);
+const FORCE_LIVE = PARAMS.has("live"), FORCE_REPLAY = PARAMS.has("replay") && !FORCE_LIVE;
+const BOOT_TIMEOUT_MS = 90000;   // past this, give up on the live world and show the replay
 const WORLD_CMD = "KA_NO_SANDBOX_OK=1 KA_FOOD=4000 KA_EVENTS=1 KA_SEASON_SECS=60 KA_GOD_FILE=/tmp/god /tmp/world 100000 100";
 const $ = (id) => document.getElementById(id);
 const model = new WorldModel();
@@ -21,13 +24,22 @@ const plural = (n, word, many = `${word}s`) => `${n.toLocaleString("en-US")} ${n
 // ---------------------------------------------------------------------------
 // Startup
 
-async function replay() {
-  status("Loading the recording of a real world…");
+const mb = (n) => `${(n / 1048576).toFixed(1)} MB`;
+function setPowers(on) {
+  document.querySelectorAll("[data-god]").forEach((b) => {
+    if (on) { b.removeAttribute("aria-disabled"); b.title = ""; }
+    else { b.setAttribute("aria-disabled", "true"); b.title = "Available when you carry a living world"; }
+  });
+}
+
+async function replay(why = "") {
+  setPowers(false);
+  status(`${why}Loading the recording of a real world…`);
   const res = await fetch("./replay.txt");
   if (!res.ok) throw new Error(`recording not found (${res.status})`);
   const evs = new LineBuffer().push((await res.text()) + "\n");
   const end = evs.at(-1)?.t ?? 0;
-  status(`This is a replay of a real world that lived for ${formatAge(end)}, recorded on November 30. Coming soon: a living world, live, in your tab.`);
+  status(`${why}This is a replay of a real world that lived for ${formatAge(end)}, recorded on November 30.`);
   started = true;
   const t0 = performance.now();
   let i = 0;
@@ -40,31 +52,81 @@ async function replay() {
   tick();
 }
 
-async function boot() {
-  if (!LIVE) return replay();
-  const { createKernel, checkSupport } = await import("./vendor/unkernel/web.mjs");
-  const support = await checkSupport().catch((e) => ({ ok: false, problems: [String(e)] }));
-  if (!support.ok) {
-    $("unsupported").hidden = false;
-    $("problems").innerHTML = (support.problems || []).map((p) => `<li>${escapeHtml(p)}</li>`).join("");
-    $("stage").hidden = true;
-    return;
+/** Downloads a file, reporting progress as it arrives. */
+async function download(url, onBytes) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url} not found (${res.status})`);
+  const total = Number(res.headers.get("content-length")) || 0;
+  if (!res.body) return new Uint8Array(await res.arrayBuffer());
+  const reader = res.body.getReader(), parts = [];
+  let loaded = 0;
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    parts.push(value); loaded += value.length; onBytes(loaded, total);
   }
-  status("Downloading the world…");
-  const res = await fetch("./world-aarch64");
-  if (!res.ok) throw new Error(`world-aarch64 not found (${res.status})`);
-  const world = new Uint8Array(await res.arrayBuffer());
-  status("The world is waking up in this tab…");
+  const out = new Uint8Array(loaded);
+  let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+
+async function boot() {
+  if (FORCE_REPLAY) return replay();
+  status("Checking that this browser can carry a world…");
+  let sdk, support;
+  try {
+    sdk = await import("./vendor/unkernel/web.mjs");
+    support = await sdk.checkSupport();
+  } catch (e) {
+    support = { ok: false, problems: [String(e.message ?? e)] };
+  }
+  if (!support.ok) {
+    if (FORCE_LIVE) {
+      $("unsupported").hidden = false;
+      $("problems").innerHTML = (support.problems || []).map((p) => `<li>${escapeHtml(p)}</li>`).join("");
+      $("stage").hidden = true;
+      return;
+    }
+    console.warn("live world unavailable:", support.problems);
+    return replay("This browser cannot carry a living world yet (it needs WebAssembly JSPI, as in recent Chrome or Edge). ");
+  }
+  try {
+    await live(sdk);
+  } catch (e) {
+    console.error(e);
+    if (vm) throw e;   // the world was already running: say so, do not swap it for a replay
+    return replay(`The living world could not start here (${e.message ?? e}). `);
+  }
+}
+
+async function live({ createKernel }) {
   const t0 = performance.now();
-  vm = await createKernel({ mounts: { "/ka": { world } }, memoryMiB: 1024 });
-  await vm.exec("sh", ["-c", "cp /ka/world /tmp/world && chmod +x /tmp/world && : > /tmp/god"], { user: "root" });
-  status(`The world woke up in ${plural(Math.round(performance.now() - t0) / 1000, "second")}. You are carrying it: as long as this tab stays open, it lives.`);
+  const world = await download("./world-aarch64", (n, t) => status(`Downloading the world: ${mb(n)}${t ? ` of ${mb(t)}` : ""}…`));
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(new Error(`no answer after ${BOOT_TIMEOUT_MS / 1000} s`)), BOOT_TIMEOUT_MS);
+  const onProgress = (p) => {
+    if (p.stage === "download") status(`Downloading the Linux kernel: ${mb(p.loaded)}${p.total ? ` of ${mb(p.total)}` : ""}…`);
+    else if (p.stage === "compile") status("Preparing the Linux kernel…");
+    else if (p.stage === "memory" || p.stage === "instantiate") status("Giving the kernel its memory…");
+    else if (p.stage === "start") status("Linux is booting in this tab…");
+  };
+  let k;
+  try {
+    k = await createKernel({ mounts: { "/ka": { world } }, memoryMiB: 1024, memoryFallbackMiB: [768, 512], onProgress, signal: abort.signal });
+    status("Linux is up. The world is waking up…");
+    await k.exec("sh", ["-c", "cp /ka/world /tmp/world && chmod +x /tmp/world && : > /tmp/god"], { user: "root" });
+  } finally { clearTimeout(timer); }
+  vm = k;
+  const secs = Math.round((performance.now() - t0) / 100) / 10;
+  status(`The world woke up in ${secs} seconds, in this tab. You are carrying it: as long as this tab stays open, it lives.`);
   started = true;
+  setPowers(true);
   const proc = await vm.spawn("sh", ["-c", WORLD_CMD], { pty: false });
   proc.stderr?.cancel?.().catch(() => {});
   readEvents(proc.stdout ?? proc.output).catch((e) => status(`The world's stream was interrupted: ${e.message ?? e}`));
   vm.exited?.then(() => status("The world has stopped."));
-  window.keepalive = { vm, model };
+  window.keepalive = { vm, model, bootSeconds: secs };
 }
 
 async function readEvents(stream) {
@@ -552,8 +614,8 @@ let seen = false;
 try { seen = localStorage.getItem("keepalive.onboarded") === "1"; } catch {}
 if (!seen) showStep(0);
 
-// In replay mode, the powers are visibly inactive (a click explains why).
-if (!LIVE) document.querySelectorAll("[data-god]").forEach((b) => { b.setAttribute("aria-disabled", "true"); b.title = "Available when you carry a living world"; });
+// Until a living world runs, the powers are visibly inactive (a click explains why).
+setPowers(false);
 
 requestAnimationFrame(frame);
 setInterval(updateText, 300);
