@@ -1,0 +1,205 @@
+/*
+VOICE  : tender and attentive, a naturalist's notebook kept at night beside a fragile jar.
+IDEA   : the keeper's jar: a small world seen under the lamp of the one who keeps it alive.
+PICTURE: the territory map fills the first screen, like colonies in a pond.
+COLOUR : deep pond green, milk, lichen; lamp amber = life, the keeper; ember = death.
+TYPE   : Young Serif for names and signs of life, Atkinson Hyperlegible for everything else.
+LAYOUT : jar on the left, log on the right; everything left-aligned; a single column below 860 px.
+*/
+:root {
+  color-scheme: dark;
+  --bg: #0f2a2e;
+  --glass: #163a3f;
+  --glass-2: #1d474c;
+  --line: #2a5a5e;
+  --ink: #eaf2ea;
+  --quiet: #9cb5a8;
+  --lamp: #f3b94a;
+  --lamp-soft: rgba(243, 185, 74, 0.16);
+  --ember: #e35d4a;
+  --display: "Young Serif", Georgia, "Times New Roman", serif;
+  --text: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r-big: 18px;
+  --r-small: 10px;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #eef2ea;
+    --glass: #ffffff;
+    --glass-2: #e3ebe2;
+    --line: #c6d4c8;
+    --ink: #163033;
+    --quiet: #4d6a63;
+    --lamp: #a96d08;
+    --lamp-soft: rgba(169, 109, 8, 0.12);
+    --ember: #b8392a;
+  }
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--text); overflow-x: clip; }
+a { color: var(--lamp); }
+code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.9em; }
+h2 { font-family: var(--display); font-weight: 400; }
+
+/* Header: the brand, the sign of life, the help */
+.top { display: flex; align-items: center; gap: 20px; padding: 18px 24px 4px; flex-wrap: wrap; }
+.brand { margin: 0; font: 400 26px/1 var(--display); color: var(--lamp); }
+.vital { display: flex; align-items: baseline; gap: 12px; flex: 1; flex-wrap: wrap; }
+.vital-age { font: 400 clamp(22px, 2.6vw, 32px)/1.1 var(--display); }
+.vital-pop { color: var(--quiet); font-size: 16px; }
+.pulse { width: 12px; height: 12px; border-radius: 50%; background: var(--lamp); align-self: center;
+  box-shadow: 0 0 0 0 var(--lamp-soft); flex: none; }
+.pulse.beat { animation: beat 0.9s ease-out; }
+@keyframes beat { 0% { transform: scale(1.5); box-shadow: 0 0 0 0 rgba(243, 185, 74, 0.55); } 100% { transform: scale(1); box-shadow: 0 0 0 14px rgba(243, 185, 74, 0); } }
+.lede { margin: 0 24px 12px; color: var(--quiet); max-width: 62ch; }
+
+/* Buttons */
+button { font: inherit; color: var(--ink); cursor: pointer; min-height: 44px; border-radius: 999px; padding: 0 18px;
+  display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: transparent; }
+button:hover { border-color: var(--lamp); }
+button:focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px; }
+button svg { width: 20px; height: 20px; flex: none; }
+.ghost { background: transparent; }
+.solid { background: var(--lamp); color: #1d1606; border-color: var(--lamp); font-weight: 700; }
+.small { min-height: 40px; padding: 0 14px; font-size: 15px; }
+
+/* Layout */
+main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; padding: 0 24px 24px; align-items: start; }
+.left { display: flex; flex-direction: column; gap: 10px; }
+
+/* The jar: it stays dark in both themes, it is night under the lamp */
+.tank { position: relative; height: max(380px, calc(100vh - 210px)); border-radius: var(--r-big); overflow: hidden;
+  background: radial-gradient(120% 90% at 30% 15%, #1f4f52 0%, #12363a 45%, #0a2023 100%);
+  box-shadow: inset 0 0 0 1px rgba(234, 242, 234, 0.08), inset 0 40px 80px -40px rgba(243, 185, 74, 0.18); }
+#map { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: manipulation; }
+
+.tip, .toast { position: absolute; pointer-events: none; z-index: 5; max-width: 270px; padding: 8px 12px; border-radius: var(--r-small);
+  background: rgba(8, 26, 28, 0.94); color: #eaf2ea; font-size: 14px; line-height: 1.4; border: 1px solid rgba(234, 242, 234, 0.14); }
+.toast { border-color: #f3b94a; }
+.season { position: absolute; left: 14px; top: 14px; z-index: 2; pointer-events: none; padding: 6px 12px; border-radius: 999px;
+  background: rgba(8, 26, 28, 0.85); color: #f3b94a; font-size: 14px; border: 1px solid rgba(243, 185, 74, 0.5); }
+
+/* The keeper's powers, sitting at the bottom of the jar */
+.gods { position: absolute; left: 14px; bottom: 14px; z-index: 3; display: flex; gap: 8px; flex-wrap: wrap; }
+.god { background: rgba(8, 26, 28, 0.82); color: #eaf2ea; border-color: rgba(234, 242, 234, 0.18); backdrop-filter: blur(4px); }
+.god svg { color: #f3b94a; }
+.god:hover { border-color: #f3b94a; }
+.god[aria-disabled="true"] { opacity: 0.62; }
+.god[aria-disabled="true"] svg { color: #9cb5a8; }
+.god:disabled { cursor: wait; opacity: 0.5; }
+
+/* Three-step onboarding */
+.onboard { position: absolute; top: 14px; right: 14px; z-index: 6; width: min(320px, calc(100% - 28px)); padding: 16px 18px 14px;
+  border-radius: var(--r-big); background: rgba(8, 26, 28, 0.95); color: #eaf2ea; border: 1px solid rgba(243, 185, 74, 0.55);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35); }
+.onboard-step { margin: 0 0 4px; color: #f3b94a; font-size: 14px; }
+.onboard-text { margin: 0 0 12px; font: 400 18px/1.35 var(--display); }
+.onboard-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.onboard .ghost { color: #eaf2ea; border-color: rgba(234, 242, 234, 0.25); }
+
+/* The species card */
+.follow { position: absolute; top: 14px; right: 14px; z-index: 4; width: min(320px, calc(100% - 28px)); padding: 16px 18px;
+  border-radius: var(--r-big); background: rgba(8, 26, 28, 0.96); color: #eaf2ea; border: 1px solid rgba(234, 242, 234, 0.16);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4); }
+.follow-head { display: flex; gap: 12px; align-items: center; margin-right: 34px; }
+.portrait { width: 72px; height: 72px; flex: none; border-radius: 50%; background: radial-gradient(circle, rgba(234, 242, 234, 0.08), transparent 70%); }
+.follow h2 { margin: 0; font-size: 24px; line-height: 1.15; display: flex; align-items: center; gap: 8px; }
+.follow h2 .dot { display: none; }
+.follow-status { margin: 4px 0 0; color: #f3b94a; font-size: 14px; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin: 14px 0 10px; }
+.facts div { min-width: 0; }
+.facts dt { color: #9cb5a8; font-size: 13px; }
+.facts dd { margin: 0; font: 400 20px/1.2 var(--display); font-variant-numeric: tabular-nums; }
+.spark { width: 100%; height: 56px; display: block; margin-bottom: 10px; }
+.follow .ghost { color: #eaf2ea; border-color: rgba(234, 242, 234, 0.25); }
+.close { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; padding: 0; justify-content: center; border: 0; color: inherit; }
+
+.status { margin: 0; color: var(--quiet); font-size: 14px; }
+
+/* Who rules */
+.who { margin-top: 8px; }
+.who h2 { margin: 0; font-size: 22px; }
+.dominance { margin: 2px 0 8px; color: var(--quiet); }
+#stream { width: 100%; height: 150px; display: block; border-radius: var(--r-small); background: #12363a; }
+
+/* The world log */
+.journal { position: sticky; top: 12px; display: flex; flex-direction: column; max-height: calc(100vh - 24px);
+  padding: 18px 18px 16px; border-radius: var(--r-big); background: var(--glass); border: 1px solid var(--line); }
+.journal h2 { margin: 0 0 10px; font-size: 22px; }
+.journal ol { list-style: none; margin: 0; padding: 0; flex: 1; overflow: auto; }
+.journal li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 2px 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.journal li:last-child { border-bottom: 0; }
+.journal li svg { width: 20px; height: 20px; grid-row: span 2; margin-top: 2px; color: var(--quiet); }
+.journal time { color: var(--quiet); font-size: 13px; }
+.journal .txt { font-size: 15px; line-height: 1.4; }
+.journal li.empty { display: block; color: var(--quiet); }
+.journal li.major .txt { font: 400 18px/1.3 var(--display); }
+.journal li.k-species svg, .journal li.k-big svg, .journal li.k-dominant svg { color: var(--lamp); }
+.journal li.k-death svg, .journal li.k-first svg { color: var(--ember); }
+.journal li.k-season svg, .journal li.k-milestone svg { color: var(--lamp); }
+.journal li.k-god svg { color: var(--lamp); }
+.journal li.k-god .txt { font-weight: 700; }
+.journal li.k-minor .txt { color: var(--quiet); font-size: 14px; }
+.journal li.k-follow { background: var(--lamp-soft); border-radius: var(--r-small); padding-left: 8px; padding-right: 8px; }
+.legend { display: flex; flex-direction: column; gap: 4px; margin: 12px 0; color: var(--quiet); font-size: 13px; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; }
+.sw.red { background: var(--ember); }
+.sw.grey { background: #8a9893; }
+.sw.seed { background: #e9d9a8; border-radius: 3px; width: 7px; height: 7px; }
+.journal #toggle-xray { align-self: flex-start; }
+
+/* Under the hood */
+.modal { position: fixed; inset: 0; z-index: 30; background: rgba(4, 14, 16, 0.72); display: flex; align-items: flex-start;
+  justify-content: center; padding: 4vh 16px; overflow: auto; }
+.modal[hidden] { display: none; }
+.xray { position: relative; width: min(980px, 100%); background: var(--glass); border: 1px solid var(--line); border-radius: var(--r-big); padding: 22px; }
+.xray h2 { margin: 0 0 6px; font-size: 24px; }
+.xray h3 { font-size: 15px; color: var(--quiet); margin: 16px 0 6px; font-weight: 700; }
+.hint { color: var(--quiet); font-size: 14px; }
+.counters { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin: 0; }
+.counters div { background: var(--glass-2); border-radius: var(--r-small); padding: 8px 10px; }
+.counters dt { color: var(--quiet); font-size: 13px; }
+.counters dd { margin: 0; font-size: 18px; font-variant-numeric: tabular-nums; }
+.xray-grid { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px; }
+.species { list-style: none; margin: 0; padding: 0; }
+.species button { width: 100%; justify-content: flex-start; border-radius: var(--r-small); margin: 2px 0; min-height: 40px; }
+.species button.on { border-color: var(--lamp); }
+.species .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.species .n { margin-left: auto; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.genome { width: 100%; border-collapse: collapse; font-size: 13px; }
+.genome th { text-align: left; color: var(--quiet); font-weight: 400; border-bottom: 1px solid var(--line); padding: 4px 6px; }
+.genome td { padding: 3px 6px; border-bottom: 1px solid var(--line); }
+.genome .op-syscall b, .genome .op-fork b { color: var(--lamp); }
+.genome .op-load b { color: var(--ember); }
+.raw { background: var(--glass-2); border-radius: var(--r-small); padding: 10px; max-height: 260px; overflow: auto; font-size: 12px; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+
+.unsupported { max-width: 640px; margin: 40px auto; padding: 0 24px; }
+footer { padding: 6px 24px 28px; color: var(--quiet); font-size: 14px; max-width: 80ch; }
+
+@media (max-width: 860px) {
+  main { grid-template-columns: minmax(0, 1fr); padding: 0 12px 20px; }
+  .top { padding: 14px 14px 2px; gap: 10px 14px; }
+  .lede { margin: 0 14px 10px; }
+  .tank { height: 64vh; min-height: 340px; }
+  .journal { position: static; max-height: none; }
+  .journal ol { max-height: 55vh; }
+  .xray-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .top { flex-wrap: wrap; }
+  .vital { order: 3; flex-basis: 100%; }
+  #howto-open { margin-left: auto; min-height: 40px; padding: 0 12px; font-size: 14px; }
+  .god span { display: none; }
+  .god { width: 48px; padding: 0; justify-content: center; }
+  .onboard { left: 10px; right: 10px; top: 10px; width: auto; }
+  /* The card becomes a sheet at the bottom of the screen: always fully visible. */
+  .follow { position: fixed; left: 8px; right: 8px; bottom: 8px; top: auto; width: auto; max-height: 55vh; overflow-y: auto; z-index: 20; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse.beat { animation: none; }
+  html { scroll-behavior: auto; }
+}

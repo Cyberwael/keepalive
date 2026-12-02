@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>keepalive — a world that lives only while someone keeps it alive</title>
+  <meta name="description" content="A small living world of creatures that evolve on their own, in your browser tab.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Young+Serif&display=swap">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-meteor" viewBox="0 0 24 24"><path d="M3 4l7.5 7.5M6 3l6 6M3 9l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="15.5" cy="15.5" r="5" fill="currentColor"/></symbol>
+      <symbol id="i-feast" viewBox="0 0 24 24"><path d="M12 21V9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="12" cy="6" rx="2.2" ry="3.2" fill="currentColor"/><ellipse cx="8.2" cy="11.2" rx="2" ry="3" transform="rotate(-35 8.2 11.2)" fill="currentColor"/><ellipse cx="15.8" cy="11.2" rx="2" ry="3" transform="rotate(35 15.8 11.2)" fill="currentColor"/><ellipse cx="8.4" cy="16.4" rx="2" ry="3" transform="rotate(-35 8.4 16.4)" fill="currentColor"/><ellipse cx="15.6" cy="16.4" rx="2" ry="3" transform="rotate(35 15.6 16.4)" fill="currentColor"/></symbol>
+      <symbol id="i-famine" viewBox="0 0 24 24"><path d="M3.5 11h17a8.5 8.5 0 01-17 0z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M11 13.5l1.6 2.2-1.2 1.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 20v-8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2.5-5-6-5 0 3 2.5 5 6 5z" fill="currentColor"/></symbol>
+      <symbol id="i-fade" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.5 3"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8z" fill="currentColor"/></symbol>
+      <symbol id="i-crown" viewBox="0 0 24 24"><path d="M4 17l-1-9 5 4 4-6 4 6 5-4-1 9z" fill="currentColor"/></symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4M6 4h11l-2.5 4L17 12H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+      <symbol id="i-season" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor"/></symbol>
+      <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18" cy="12" r="1.8" fill="currentColor"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="top">
+    <h1 class="brand">keepalive</h1>
+    <div id="headline" class="vital" aria-live="polite">
+      <span class="pulse" id="pulse" aria-hidden="true"></span>
+      <span class="vital-age" id="vital-age">The world is getting ready…</span>
+      <span class="vital-pop" id="vital-pop"></span>
+    </div>
+    <button id="howto-open" class="ghost" aria-controls="onboard">How does it work?</button>
+  </header>
+  <p class="lede">A small living world that exists only as long as someone keeps it open.</p>
+
+  <main id="stage">
+    <div class="left">
+      <div class="tank">
+        <canvas id="map" aria-label="The world map: each colored territory is a species, and its area follows its population. Tap a territory to follow that species."></canvas>
+        <div id="season" class="season" hidden></div>
+        <div id="tip" class="tip" hidden></div>
+        <div id="toast" class="toast" role="status" hidden></div>
+
+        <section id="onboard" class="onboard" hidden aria-live="polite">
+          <p class="onboard-step" id="onboard-step"></p>
+          <p class="onboard-text" id="onboard-text"></p>
+          <div class="onboard-actions">
+            <button id="onboard-skip" class="ghost small">Skip</button>
+            <button id="onboard-next" class="solid small">Next</button>
+          </div>
+        </section>
+
+        <section id="follow" class="follow" hidden aria-live="polite">
+          <button id="unfollow" class="close" aria-label="Stop following">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <div class="follow-head">
+            <canvas id="follow-portrait" class="portrait" width="72" height="72" aria-hidden="true"></canvas>
+            <div>
+              <h2><span id="follow-dot" class="dot"></span><span id="follow-name"></span></h2>
+              <p id="follow-status" class="follow-status"></p>
+            </div>
+          </div>
+          <dl id="follow-facts" class="facts"></dl>
+          <canvas id="follow-spark" class="spark" aria-label="Population of the followed species over time"></canvas>
+          <button id="follow-dna" class="ghost small">See its DNA</button>
+        </section>
+
+        <div class="gods" role="group" aria-label="The keeper's powers">
+          <button data-god="meteor" class="god"><svg aria-hidden="true"><use href="#i-meteor"/></svg><span>Meteorite</span></button>
+          <button data-god="feast" class="god"><svg aria-hidden="true"><use href="#i-feast"/></svg><span>Feast</span></button>
+          <button data-god="famine" class="god"><svg aria-hidden="true"><use href="#i-famine"/></svg><span>Famine</span></button>
+        </div>
+      </div>
+      <p id="status" class="status">Loading…</p>
+
+      <section class="who">
+        <h2>Who rules the world</h2>
+        <p id="dominance" class="dominance">No species dominates yet.</p>
+        <canvas id="stream" aria-label="Chart: the thickness of each colored band shows how many creatures a species has, over time"></canvas>
+      </section>
+    </div>
+
+    <aside class="journal">
+      <h2>World log</h2>
+      <ol id="chronicle"><li class="empty">Nothing has happened yet.</li></ol>
+      <p class="legend">
+        <span><i class="sw red"></i>red burst: a fatal accident</span>
+        <span><i class="sw grey"></i>gray fade: death of old age</span>
+        <span><i class="sw seed"></i>grain: food</span>
+      </p>
+      <button id="toggle-xray" class="ghost small"><svg aria-hidden="true"><use href="#i-eye"/></svg>Look under the hood</button>
+    </aside>
+  </main>
+
+  <div id="xray" class="modal" hidden>
+    <section class="xray" role="dialog" aria-modal="true" aria-labelledby="xray-title">
+      <button id="xray-close" class="close" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <h2 id="xray-title">Under the hood</h2>
+      <p class="hint">Each creature is a real Linux process, inside a real Linux kernel running in the page. It eats by making a system call (<code>read</code>), reproduces with <code>fork()</code>, and dies if it reads a forbidden address (segfault).</p>
+      <dl id="counters" class="counters"></dl>
+      <div class="xray-grid">
+        <div><h3>Living species</h3><ol id="species" class="species"></ol></div>
+        <div>
+          <h3 id="genome-title">Genome</h3>
+          <table class="genome"><thead><tr><th>#</th><th>byte</th><th>instruction</th><th>effect</th></tr></thead><tbody id="genome"></tbody></table>
+        </div>
+      </div>
+      <h3>Raw world stream</h3>
+      <pre id="raw" class="raw"></pre>
+    </section>
+  </div>
+
+  <section id="unsupported" class="unsupported" hidden>
+    <h2>This browser cannot carry a world yet</h2>
+    <p>keepalive runs a real little computer inside the page, and it needs a recent browser feature. Try the latest version of Chrome, Edge, Firefox or Safari.</p>
+    <details><summary>Technical details</summary><ul id="problems"></ul></details>
+  </section>
+
+  <footer>
+    <p>Nothing runs on a server: everything happens on your computer. For the curious, each creature is a real Linux process, inside a real Linux kernel that runs in the page thanks to <a href="https://unkernel.dev/">Unkernel</a>.</p>
+  </footer>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
