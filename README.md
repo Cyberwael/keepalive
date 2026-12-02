@@ -2,6 +2,8 @@
 
 **A Linux world that lives only while someone keeps it alive.**
 
+<p align="center"><a href="https://cyberwael.github.io/keepalive/web/"><img src="docs/demo.gif" alt="A keepalive world: species of real Linux processes competing for food, and the X-ray view of one genome" width="900"></a></p>
+
 **[▶ Watch a recorded world](https://cyberwael.github.io/keepalive/web/)**: the replay of a real world recorded inside the kernel, in the "aquarium" view, with an X-ray view of genomes and raw syscalls one click away.
 
 A colony of digital organisms evolves inside a **real Linux kernel**, running in a browser tab.
