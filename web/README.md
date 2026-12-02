@@ -3,7 +3,7 @@
 A static page that boots a real Linux kernel (Unkernel) in the browser tab, starts the world in it, and shows it: the aquarium for everyone, the X-ray view one click away.
 
 ## Modes
-- **Live (default).** If the browser can run Unkernel (`checkSupport()`: WebAssembly with JSPI, as in recent desktop Chrome or Edge), the page downloads the kernel (`vendor/unkernel/unkernel.wasm`, 13.5 MB) and the world (`world-aarch64`, 0.8 MB), boots Linux in the tab with a single CPU and starts the world. The status line shows the bytes downloaded and each boot step. On a desktop, booting takes about a second once the files are downloaded.
+- **Live (default).** If the browser can run Unkernel (`checkSupport()`: WebAssembly with JSPI, as in recent desktop Chrome or Edge), the page downloads the kernel (`vendor/unkernel/unkernel.wasm`, 13.5 MB) and the world (`world-aarch64`, 0.8 MB), about 6 MB in all over the wire (GitHub Pages compresses them), boots Linux in the tab with a single CPU and starts the world. The status line shows the bytes downloaded and each boot step. On a desktop, booting takes about a second once the files are downloaded.
 - **Replay (fallback).** The page replays a real recorded world from `replay.txt` when the browser cannot run the kernel, when anything fails while booting (or takes more than 90 s), or when the URL has `?replay`.
 - `?live` forces live mode: an unsupported browser then gets an explanation instead of the replay.
 

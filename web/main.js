@@ -25,6 +25,8 @@ const plural = (n, word, many = `${word}s`) => `${n.toLocaleString("en-US")} ${n
 // Startup
 
 const mb = (n) => `${(n / 1048576).toFixed(1)} MB`;
+// The total is the size on the wire: with a compressed transfer, the bytes received can pass it.
+const progress = (n, t) => `${mb(n)}${t && n <= t ? ` of ${mb(t)}` : ""}`;
 function setPowers(on) {
   document.querySelectorAll("[data-god]").forEach((b) => {
     if (on) { b.removeAttribute("aria-disabled"); b.title = ""; }
@@ -102,11 +104,11 @@ async function boot() {
 
 async function live({ createKernel }) {
   const t0 = performance.now();
-  const world = await download("./world-aarch64", (n, t) => status(`Downloading the world: ${mb(n)}${t ? ` of ${mb(t)}` : ""}…`));
+  const world = await download("./world-aarch64", (n, t) => status(`Downloading the world: ${progress(n, t)}…`));
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(new Error(`no answer after ${BOOT_TIMEOUT_MS / 1000} s`)), BOOT_TIMEOUT_MS);
   const onProgress = (p) => {
-    if (p.stage === "download") status(`Downloading the Linux kernel: ${mb(p.loaded)}${p.total ? ` of ${mb(p.total)}` : ""}…`);
+    if (p.stage === "download") status(`Downloading the Linux kernel: ${progress(p.loaded, p.total)}…`);
     else if (p.stage === "compile") status("Preparing the Linux kernel…");
     else if (p.stage === "memory" || p.stage === "instantiate") status("Giving the kernel its memory…");
     else if (p.stage === "start") status("Linux is booting in this tab…");

@@ -10,7 +10,7 @@ A colony of digital organisms evolves inside a **real Linux kernel**, running in
 Every organism is a real process: it is born with `fork()`, eats with `read()`, and dies of a segfault.
 The world is passed from browser to browser, and if everyone closes the tab, it dies.
 
-> **Status: early experiment.** The organism engine works and has been tested inside a real Linux kernel running in WebAssembly. The browser page boots Linux and a living world in your own tab (about 16 MB to download, then about a second to boot on a desktop with recent Chrome or Edge); other browsers get a recorded replay. The "pass it on" network is **not built yet**. See [Roadmap](#roadmap).
+> **Status: early experiment.** The organism engine works and has been tested inside a real Linux kernel running in WebAssembly. The browser page boots Linux and a living world in your own tab (about 6 MB to download, compressed, then about a second to boot on a desktop with recent Chrome or Edge); other browsers get a recorded replay. The "pass it on" network is **not built yet**. See [Roadmap](#roadmap).
 
 ## How it works
 
